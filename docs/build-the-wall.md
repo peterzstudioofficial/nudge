@@ -13,7 +13,7 @@ in **one order** so it ships together (2–3 weeks), and pick listings whose pho
 |---|---|---|---|
 | 1 | 2.8" SPI screen, 320×240, ILI9341, no touch | `2.8 inch SPI TFT ILI9341 240x320` | £5.00 |
 | 2 | 8×8 WS2812B flexible LED panel (64 LEDs) | `WS2812B 8x8 flexible panel` | £4.00 |
-| 3 | mechanical keyboard switches, 10-pack (Gateron Brown = soft bump, Outemu Blue = clicky) | `Gateron brown switches 10pcs` | £2.00 |
+| 3 | Gateron Brown keyboard switches (soft bump), 10-pack. Rounder bump: Wingtree Matcha Cream (light tactile), about £3 at The Thoc Exchange | `Gateron brown switches 10pcs` | £2.00 |
 | 4 | EC11 rotary encoder with a 20 mm D shaft (pack of 2–5) | `EC11 rotary encoder 20mm D shaft` | £0.80 |
 | 5 | solid aluminium knob, about 30 mm, 6 mm shaft, grub screw | `aluminium knob 30mm 6mm grub screw` | £2.50 |
 | 6 | TTP223 capacitive touch module (pack of 5) | `TTP223 touch module` | £1.00 |
