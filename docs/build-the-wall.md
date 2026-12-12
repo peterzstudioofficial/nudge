@@ -36,6 +36,24 @@ no wiring) and the dial's LED. The wall works without both.
 pixel. The 8×8 panel arrives with its plug already fitted, and gives both the 5×5 (top five rows)
 and the light bar (bottom row), so there's nothing to solder. The case hides the LEDs in between.
 
+## Spend less: reuse what you've got
+
+Old gadgets often do the job for free. Only reuse things that run off USB or batteries you
+**don't** open: never take apart a mains charger or plug, and never pull lithium batteries out of
+old phones, vapes or power banks (they can catch fire).
+
+| instead of | use | saves | how |
+|---|---|---|---|
+| Pi power supply | an old phone charger that says **5V 2A** (or more) + a micro-USB cable | £5 | plug in; a weaker one makes the Pi slow down or restart |
+| microSD card | one from an old phone, camera or console (16 GB+) | £4 | it gets wiped |
+| USB mic | an old USB webcam or USB headset | £1.80 | plug in; Nudge uses the first mic it finds |
+| speaker | old wired earphones/headphones, or any speaker with an aux cable | £2.50 | into the Pi's 3.5 mm jack |
+| dial + touch pad (KY-040, TTP223) | an **old USB mouse**, taken out of its shell (2–3 screws) and mounted in the case | £2 + 8 wires | wheel = the dial, pressing the wheel = push, right button = the touch pad (assistant). Works with no setup |
+| 4 keys + dial (buttons, KY-040) | a cheap **USB macro pad with 4 keys and a knob** (`4 key 1 knob macro keyboard`, about £4) | 13 wires | set its keys to 1, 2, 3, 4 and the knob to ← / → / Enter with the seller's free app on your PC, once. Proper clicky keys, no wiring |
+
+With an old charger, SD card, webcam, earphones and mouse, the wall costs about **£12** in new
+parts (screen, LED panel, buttons, switches, delivery).
+
 ## Wiring (29 jumper wires)
 
 Unplug the Pi first. Pin numbers are the Pi's header pins: pin 1 is the corner nearest the SD

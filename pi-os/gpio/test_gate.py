@@ -30,6 +30,9 @@ m.listen(preroll=True)
 for _ in range(8): m._on_chunk(loud)
 for _ in range(14): m._on_chunk(quiet)
 assert g._hub_ref.raw.count("voice-audio") >= 20 and g._hub_ref.raw[-1] == "voice-end" and m.streaming is None, "the question streams with pre-roll and stops at the pause"
+# the mic is the first card that can record (a Pi's own card 0 can't)
+lst = "**** List of CAPTURE Hardware Devices ****\ncard 2: Camera [USB Camera], device 0: USB Audio [USB Audio]\n  Subdevices: 1/1\n"
+assert g.first_capture(lst) == "plughw:2,0" and g.first_capture("**** List of CAPTURE Hardware Devices ****\n") is None
 t0 = time.perf_counter()
 for _ in range(1000): g.Mic.rms(loud)
 print("gate ok — cost per 0.1 s of audio: %.3f ms" % ((time.perf_counter() - t0)))

@@ -8,6 +8,8 @@ import type { Device } from "./device/device";
  *  ← →  / wheel    turn the dial
  *  enter / space   push the dial
  *  t               touch pad (assistant)
+ *  mouse           an old USB mouse makes a free dial: the wheel turns it, pressing the wheel
+ *                  pushes it, the right button is the touch pad (assistant)
  *  touch           tap the tabs; swipe up/down to turn the dial; tap the middle to push it;
  *                  press and hold the middle for the assistant
  */
@@ -37,13 +39,25 @@ export function attachKeyboard(d: Device): () => void {
     if (Math.abs(e.deltaY) < 4) return;
     d.turn(e.deltaY > 0 ? 1 : -1);
   };
+  // A mouse's other buttons: wheel press = push the dial, right button = the touch pad.
+  const button = (e: MouseEvent) => {
+    if (e.button === 1) d.pressDial();
+    else if (e.button === 2) d.wake();
+    else return;
+    e.preventDefault();
+  };
+  const menu = (e: Event) => e.preventDefault();
   window.addEventListener("keydown", down);
   window.addEventListener("keyup", up);
   window.addEventListener("wheel", wheel, { passive: true });
+  window.addEventListener("mousedown", button);
+  window.addEventListener("contextmenu", menu);
   return () => {
     window.removeEventListener("keydown", down);
     window.removeEventListener("keyup", up);
     window.removeEventListener("wheel", wheel);
+    window.removeEventListener("mousedown", button);
+    window.removeEventListener("contextmenu", menu);
   };
 }
 
@@ -52,6 +66,7 @@ export function attachTouch(el: HTMLElement, d: Device, scale: () => number): ()
   let start: { x: number; y: number; t: number; acc: number; moved: boolean } | null = null;
   let holdTimer: ReturnType<typeof setTimeout> | null = null;
   const onDown = (e: PointerEvent) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return; // the wheel and right button are the dial's (above)
     if ((e.target as HTMLElement).closest("[data-tab]")) return;
     start = { x: e.clientX, y: e.clientY, t: Date.now(), acc: 0, moved: false };
     holdTimer = setTimeout(() => {

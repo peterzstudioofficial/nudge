@@ -280,8 +280,9 @@ class Mic:
 
     async def _run(self):
         try:
+            dev = mic_device()
             self.proc = await asyncio.create_subprocess_exec(
-                "arecord", "-q", "-f", "S16_LE", "-r", "16000", "-c", "1", "-t", "raw",
+                "arecord", "-q", *(["-D", dev] if dev else []), "-f", "S16_LE", "-r", "16000", "-c", "1", "-t", "raw",
                 stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
             )
             assert self.proc.stdout
@@ -402,6 +403,29 @@ def play_audio(pcm_b64: str, rate: int):
 
 
 # ----------------------------------------------------------------------------- lights
+
+
+def mic_device():
+    """
+    The first sound card that can record (a USB mic, webcam or headset), as plughw:N,0.
+    On a Pi the default card is the headphone jack, which can't record. NUDGE_MIC_DEVICE overrides.
+    """
+    if os.environ.get("NUDGE_MIC_DEVICE"):
+        return os.environ["NUDGE_MIC_DEVICE"]
+    import subprocess
+
+    try:
+        out = subprocess.run(["arecord", "-l"], capture_output=True, text=True, timeout=5).stdout
+    except Exception:  # noqa: BLE001
+        return None
+    return first_capture(out)
+
+
+def first_capture(arecord_list):
+    import re
+
+    m = re.search(r"^card (\d+):.*?, device (\d+):", arecord_list, re.M)
+    return f"plughw:{m.group(1)},{m.group(2)}" if m else None
 
 
 class Lights:
