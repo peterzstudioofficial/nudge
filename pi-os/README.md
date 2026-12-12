@@ -137,14 +137,14 @@ the kiosk draws in software. For HDMI with the wrong size: `sudo ./install.sh --
 The step-by-step build with the parts list is in [`../docs/build-the-wall.md`](../docs/build-the-wall.md).
 
 ```
- dial + ─── 3V3  (1) (2)  5V ─── screen VCC
+                 (1) (2)  5V ─── screen VCC
                  (3) (4)  5V ─── LED panel +5V
                  (5) (6)  GND ── screen GND
-                 (7) (8)
+ dial push 2 GPIO4 (7) (8)   (held low)
        LED GND ─ GND  (9) (10)
- dial CLK ─ GPIO17 (11) (12)
- dial DT ── GPIO27 (13) (14) GND ── dial GND
- dial SW ── GPIO22 (15) (16) GPIO23 ── screen LED (backlight)
+ dial A ── GPIO17 (11) (12)
+ dial B ── GPIO27 (13) (14) GND ── dial C
+ dial push GPIO22 (15) (16) GPIO23 ── screen LED (backlight)
  touch VCC ─ 3V3 (17) (18) GPIO24 ── screen DC
  screen SDI GPIO10 (19) (20) GND ── touch GND
                  (21) (22) GPIO25 ── screen RESET
@@ -152,25 +152,23 @@ The step-by-step build with the parts list is in [`../docs/build-the-wall.md`](.
  key 1 GND ─ GND (25) (26)
                  …
  key 1 ─── GPIO5  (29) (30) GND ── key 2 GND
- key 2 ─── GPIO6  (31) (32)
+ key 2 ─── GPIO6  (31) (32) GPIO12 ─ key 4 GND (held low)
  key 3 ─── GPIO13 (33) (34) GND ─── mic switch (side leg)
  key 4 ─── GPIO19 (35) (36) GPIO16 ─ mic switch (middle leg)
  touch I/O GPIO26 (37) (38)
- key 3+4 GND ─ GND (39) (40) GPIO21 ─ LED panel DIN
+ key 3 GND ─ GND (39) (40) GPIO21 ─ LED panel DIN
 ```
 
 | part | pins | notes |
 |---|---|---|
 | SPI screen (ILI9341) | VCC 5V, GND, CS GPIO8, RESET 25, DC 24, SDI GPIO10, SCK GPIO11, LED 23 | SDO and the touch pins stay unconnected |
-| 4 keys | GPIO 5, 6, 13, 19 → GND (25, 30, 39) | internal pull-ups; diagonal legs; key 4 shares key 3's ground through the button |
-| rotary encoder (KY-040) | CLK 17, DT 27, SW 22, + 3V3, GND | + must be 3.3 V, never 5 V |
+| 4 keys (MX switches or tactile buttons) | GPIO 5, 6, 13, 19 → GND (25, 30, 39, 32) | internal pull-ups; GPIO12 (pin 32) is held low as a ground (`NUDGE_GND_PINS=12,4`, default) |
+| rotary encoder (EC11) | A 17, B 27, C → GND (14), push 22 ↔ GPIO4 (pin 7, held low) | swap A/B if it turns the wrong way. A KY-040 instead: CLK 17, DT 27, SW 22, + 3V3, GND |
 | touch pad (TTP223) | I/O 26, VCC 3V3, GND | active high |
 | mic switch | middle leg GPIO16, a side leg → GND | on = towards the GND side. `NUDGE_MIC_SWITCH=0` if there isn't one |
 | power switch (optional) | GPIO20 → GND | set `NUDGE_POWER_SWITCH=1`; open = night mode |
 | WS2812 lights | DIN GPIO21 (PCM), 5V, GND | an 8×8 panel: the 5×5 in its top rows, the bar along the bottom (`NUDGE_LED_LAYOUT=panel8`, `NUDGE_LED_ROTATE`). Or a 5×5 board + bar strip: `chain` |
-| dial LED (optional) | GPIO12 → 220 Ω → LED → GND | software PWM |
-| upgrade: mechanical keys | each switch: signal pin to its key GPIO, other pin to GND 25 / 30 / 39 / **32** | GPIO12 (pin 32) and GPIO4 (pin 7) are held low as extra grounds (`NUDGE_GND_PINS=12,4`, default); the dial LED is then off |
-| upgrade: bare encoder (Bourns PEC11R) | A → 17, B → 27, C → GND (14), switch → 22 and pin 7 | no 3.3 V needed. See docs/build-the-wall.md, "Make it feel good" |
+| dial LED (optional) | GPIO12 → 220 Ω → LED → GND | software PWM; only when GPIO12 isn't used as a ground (drop 12 from `NUDGE_GND_PINS`) |
 | NFC (optional) | USB reader that types tag IDs | set `NUDGE_NFC_DEVICE` in `/etc/nudge/gpio.env` |
 | mic | any USB mic | only needed for voice |
 | speaker (optional) | the 3.5 mm jack, or USB | spoken replies |

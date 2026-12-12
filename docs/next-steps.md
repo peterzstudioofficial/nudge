@@ -14,7 +14,7 @@ accounts or decisions only you can make. In order:
 ## 2. Build the wall (an afternoon, under £20 of parts)
 
 - [ ] Order the parts in [build-the-wall.md](build-the-wall.md) (one AliExpress order, about
-      £17; 2–3 weeks). You need a microSD card and a Pi 3 power supply too.
+      £20, with proper keyboard keys and a metal dial; 2–3 weeks). You need a microSD card and a Pi 3 power supply too.
 - [ ] Flash the Pi image (Actions → build → Run workflow → tick **image**) or run `install.sh`
       on Pi OS Lite. It sets up the 2.8" screen by itself.
 - [ ] Wire it with jumper wires, following the pin map in build-the-wall.md (no soldering).

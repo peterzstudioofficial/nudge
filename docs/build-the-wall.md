@@ -3,7 +3,7 @@
 The ND-1 on a Raspberry Pi 3, with your 3D-printed case and the jumper wires you already have.
 No soldering: every part below plugs together with female jumper wires.
 
-## What to buy (about £16–19)
+## What to buy (about £20)
 
 Prices are AliExpress UK estimates (December 2026); they move a little week to week. Buy everything
 in **one order** so it ships together (2–3 weeks), and pick listings whose photos show the
@@ -13,14 +13,31 @@ in **one order** so it ships together (2–3 weeks), and pick listings whose pho
 |---|---|---|---|
 | 1 | 2.8" SPI screen, 320×240, ILI9341, no touch | `2.8 inch SPI TFT ILI9341 240x320` | £5.00 |
 | 2 | 8×8 WS2812B flexible LED panel (64 LEDs) | `WS2812B 8x8 flexible panel` | £4.00 |
-| 3 | 12×12 mm tactile buttons with caps (pack of 10) | `12x12 tactile push button with cap` | £1.20 |
-| 4 | KY-040 rotary encoder module + knob | `KY-040 rotary encoder` | £1.00 |
-| 5 | TTP223 capacitive touch module (pack of 5) | `TTP223 touch module` | £1.00 |
-| 6 | USB mini microphone | `USB mini microphone` | £1.80 |
-| 7 | Mini slide switches SS12D00 (pack of 10) | `SS12D00 slide switch` | £0.60 |
+| 3 | mechanical keyboard switches, 10-pack (Gateron Brown = soft bump, Outemu Blue = clicky) | `Gateron brown switches 10pcs` | £2.00 |
+| 4 | EC11 rotary encoder with a 20 mm D shaft (pack of 2–5) | `EC11 rotary encoder 20mm D shaft` | £0.80 |
+| 5 | solid aluminium knob, about 30 mm, 6 mm shaft, grub screw | `aluminium knob 30mm 6mm grub screw` | £2.50 |
+| 6 | TTP223 capacitive touch module (pack of 5) | `TTP223 touch module` | £1.00 |
+| 7 | USB mini microphone | `USB mini microphone` | £1.80 |
+| 8 | mini slide switches SS12D00 (pack of 10) | `SS12D00 slide switch` | £0.60 |
 | | delivery buffer | | £2.00 |
-| | **total** | | **≈ £16.60** |
-| 8 | optional: mini speaker with a 3.5 mm plug | `mini speaker 3.5mm USB powered` | £2.50 |
+| | **total** | | **≈ £19.70** |
+| 9 | optional: mini speaker with a 3.5 mm plug | `mini speaker 3.5mm USB powered` | £2.50 |
+
+**Print these on your Bambu (free):** 4 keycaps (any MX keycap model on Printables), a key plate
+with four 14 × 14 mm square holes, 1.5 mm thick (the switches clip in), and a 0.6 mm white layer
+over the lights so they glow as soft squares instead of dots.
+
+**Why these feel good:** keyboard switches give every press a proper bump or click, the encoder has
+firm clicks as it turns, and the metal knob's weight makes it spin smoothly. A grub-screw knob fits
+any 6 mm shaft, D-shaped or ridged.
+
+**Cheapest instead:** 12 × 12 mm tactile buttons with caps (`12x12 tactile push button with cap`,
+£1.20 for 10) and a KY-040 encoder module with its plastic knob (`KY-040 rotary encoder`, £1)
+in place of parts 3–5. Saves about £3, but they feel cheaper.
+
+**Nicer still (over £20):** a Bourns PEC11R-4220F-S0024 encoder from Farnell UK (about £2 plus
+delivery, crisper clicks), Gateron switches from Mechbox UK, or a heavier 38 × 22 mm aluminium knob
+from Amazon UK (about £10).
 
 **Free alternatives:** any old wired speaker or earphones work instead of part 8 (they're only for
 spoken answers). A 3.2" ILI9341 screen is the same resolution if it's cheaper or you want it bigger.
@@ -48,36 +65,11 @@ old phones, vapes or power banks (they can catch fire).
 | microSD card | one from an old phone, camera or console (16 GB+) | £4 | it gets wiped |
 | USB mic | an old USB webcam or USB headset | £1.80 | plug in; Nudge uses the first mic it finds |
 | speaker | old wired earphones/headphones, or any speaker with an aux cable | £2.50 | into the Pi's 3.5 mm jack |
-| dial + touch pad (KY-040, TTP223) | an **old USB mouse**, taken out of its shell (2–3 screws) and mounted in the case | £2 + 8 wires | wheel = the dial, pressing the wheel = push, right button = the touch pad (assistant). Works with no setup |
-| 4 keys + dial (buttons, KY-040) | a **USB macro pad with 4 keys and a knob** (`4 key 1 knob macro keyboard`, about £15 in the UK; only worth it for nicer keys) | 13 wires | set its keys to 1, 2, 3, 4 and the knob to ← / → / Enter with the seller's free app on your PC, once. Proper clicky keys, no wiring |
+| dial + touch pad (parts 4–6) | an **old USB mouse**, taken out of its shell (2–3 screws) and mounted in the case | £4.30 + 8 wires (but no metal knob) | wheel = the dial, pressing the wheel = push, right button = the touch pad (assistant). Works with no setup |
+| 4 keys + dial (parts 3–5) | a **USB macro pad with 4 keys and a knob** (`4 key 1 knob macro keyboard`, about £15 in the UK, so it costs more) | 13 wires | set its keys to 1, 2, 3, 4 and the knob to ← / → / Enter with the seller's free app on your PC, once. Proper clicky keys, no wiring |
 
-With an old charger, SD card, webcam, earphones and mouse, the wall costs about **£12** in new
-parts (screen, LED panel, buttons, switches, delivery).
-
-## Make it feel good
-
-The keys and the dial are what you touch every day, so they're worth a few pounds more.
-Prices seen in search results on 12 December 2026; check before buying.
-
-| part | pick | about | why |
-|---|---|---|---|
-| keys | 4 mechanical keyboard switches, e.g. Gateron Brown (tactile bump) or Outemu clicky, 10-pack from Mechbox (UK) | £2–£5.50 | a proper keyboard feel; their two pins take female jumper ends |
-| keycaps | print them on your Bambu (lots of MX keycap models on Printables), or blank XDA/DSA caps | free–£3 | match the case colour |
-| key plate | print a plate with 14 × 14 mm square holes, 1.5 mm thick; the switches clip in | free | solid, no wobble |
-| dial encoder | Bourns PEC11R-4220F-S0024 (24 firm clicks a turn, 20 mm D shaft), Farnell UK | £1.67 + VAT | crisper clicks than a KY-040 |
-| dial knob | a solid aluminium knob, 30–40 mm, for a 6 mm shaft: grub-screw fit, or push-fit for the D shaft (e.g. the 38 × 22 mm one on Amazon UK) | £2–£10 | the weight makes it spin smoothly and feel expensive |
-| light diffuser | print a 0.6 mm white layer over the 5×5 window, or 3 mm opal acrylic | free–£2 | soft glowing squares instead of dots |
-
-With these, the wall comes to roughly £21–£28 plus postage, mostly depending on the knob. Buying
-the screen and LED panel on AliExpress instead of eBay saves about £4.
-
-**Wiring for these** (the map below covers the cheap buttons and the KY-040; swap in these lines):
-- each key switch has two pins: signal to its key pin (29, 31, 33, 35), the other to a ground:
-  key 1 → 25, key 2 → 30, key 3 → 39, key 4 → **32**;
-- the bare encoder: the middle pin of the three (C) → 14, the outer two → 11 and 13 (swap them if
-  it turns the wrong way), one push pin → 15, the other push pin → **7**.
-Pins 32 and 7 are spare GPIOs that Nudge holds at ground for switches (`NUDGE_GND_PINS=12,4`, on
-by default). Pin 1 (3.3 V) is then free: the encoder doesn't need it.
+With an old charger, SD card, webcam and earphones, the wall costs about **£18** in new parts.
+Using an old mouse as the dial too brings it to about **£13.60**, but you lose the metal knob.
 
 ## Wiring (29 jumper wires)
 
@@ -85,14 +77,14 @@ Unplug the Pi first. Pin numbers are the Pi's header pins: pin 1 is the corner n
 card slot, odd pins along the inside row, even pins along the edge.
 
 ```
- dial +   3.3V  1 ●● 2  5V   → screen VCC
+               1 ●● 2  5V   → screen VCC
                3 ●● 4  5V   → LED panel 5V (red)
                5 ●● 6  GND  → screen GND
-               7 ●● 8
+  dial push 2   7 ●● 8
  LED panel GND 9 ●● 10
- dial CLK     11 ●● 12
- dial DT      13 ●● 14 GND  → dial GND
- dial SW      15 ●● 16      → screen LED
+ dial A       11 ●● 12
+ dial B       13 ●● 14 GND  → dial C (middle pin)
+ dial push 1  15 ●● 16      → screen LED
  touch VCC    17 ●● 18      → screen DC
  screen SDI   19 ●● 20 GND  → touch GND
               21 ●● 22      → screen RESET
@@ -100,7 +92,7 @@ card slot, odd pins along the inside row, even pins along the edge.
  key 1 ground 25 ●● 26
               27 ●● 28
  key 1        29 ●● 30 GND  → key 2 ground
- key 2        31 ●● 32
+ key 2        31 ●● 32      → key 4 ground
  key 3        33 ●● 34 GND  → mic switch side leg
  key 4        35 ●● 36      → mic switch middle leg
  touch I/O    37 ●● 38
@@ -113,20 +105,26 @@ DC → 18, SDI (MOSI) → 19, SCK → 23, LED → 16. Leave SDO and any T_ pins 
 **LED panel** (3 wires into its input plug, the end with the arrow pointing *away*): red 5V → 4,
 white/black GND → 9, green DIN → 40. Use male-to-female jumpers if the plug is a socket.
 
-**Dial** (KY-040, 5 wires): CLK → 11, DT → 13, SW → 15, + → 1, GND → 14. The + must go to pin 1
-(3.3 V), never to 5 V.
+**Dial** (EC11 encoder, 5 wires): it has 3 pins on one side and 2 on the other. The 3: middle (C)
+→ 14, the outer two → 11 and 13 (swap them if it turns the wrong way). The 2 (the push): one → 15,
+the other → 7. Female jumper ends push onto its pins. Fit it through a 7 mm hole with its nut, then
+tighten the knob's grub screw onto the shaft.
+*Cheapest build:* the KY-040 module instead: CLK → 11, DT → 13, SW → 15, GND → 14, + → 1. The +
+must go to pin 1 (3.3 V), never to 5 V.
 
 **Touch pad** (TTP223, 3 wires): VCC → 17, GND → 20, I/O → 37. It feels a light touch through up to
 about 3 mm of plastic, wood or card, so it sits hidden behind the case wall. For a bigger or more
 sensitive area, press a patch of kitchen foil or copper tape against its round pad (no soldering).
 Leave its small A and B pads unbridged so it works as a normal momentary pad.
 
-**Keys** (4 buttons, 8 wires, no soldering): slide jumpers' female ends onto the button legs.
-Use two **diagonally opposite** legs on each button: diagonal legs always connect when pressed,
-whichever way round the button sits.
+**Keys** (4 switches, 8 wires, no soldering): clip the switches into the printed plate, then slide
+jumpers' female ends onto each switch's two pins (either way round).
 - signal: key 1 → 29, key 2 → 31, key 3 → 33, key 4 → 35;
-- ground: key 1 → 25, key 2 → 30, key 3 → 39; key 4's ground goes to the leg right next to key 3's
-  ground leg (those two are joined inside the button, so key 4 shares that ground).
+- ground: key 1 → 25, key 2 → 30, key 3 → 39, key 4 → 32.
+
+Pins 32 and 7 aren't normally grounds: Nudge holds them at ground for the switches
+(`NUDGE_GND_PINS=12,4` in `/etc/nudge/gpio.env`, on by default). *Cheapest build:* tactile buttons
+wire the same way, using two diagonally opposite legs.
 A dab of hot glue holds the jumpers on the legs once it all works.
 
 **Mic switch** (2 wires): the middle leg → 36, one side leg → 34. Slid towards that side = mic on.
@@ -162,6 +160,8 @@ separate 5 V supply for the panel.
 | Lights start in the wrong corner | set `NUDGE_LED_ROTATE=90` (or 180, 270) in `/etc/nudge/gpio.env`, `sudo nudge restart` |
 | Lights flicker or wrong colours | shorten the DIN wire; brightness is capped by `NUDGE_LED_BRIGHTNESS` |
 | Mic always off | the switch is the other way, or set `NUDGE_MIC_SWITCH=0` if you didn't fit one |
+| Dial goes the wrong way | swap the wires on pins 11 and 13 |
+| A key or the dial push does nothing | check its ground wire; pins 32 and 7 only work as grounds once Nudge is running |
 | Want HDMI after all | `sudo nudge display hdmi`, reboot |
 
 ## For the case (sizes to design around)
@@ -169,7 +169,9 @@ separate 5 V supply for the panel.
 - Screen module: PCB about 86 × 50 mm, visible area 58 × 43 mm, mounting holes in the corners.
 - LED panel: 80 × 80 mm, 10 mm between LEDs. Show a 5 × 5 window over columns 2–6 of the top
   five rows, and a slot over the bottom row for the bar; block the light from rows 6–7.
-- Buttons: 12 × 12 mm body, caps about 12 mm square; leave room behind for the jumper ends.
-- Dial: 6 mm shaft (about 15 mm long), M7 nut; the board is about 32 × 19 mm.
+- Keys: a plate with 14 × 14 mm square holes, 1.5 mm thick, 19 mm apart (centre to centre); leave
+  about 20 mm behind the plate for the switch body and jumper ends.
+- Dial: EC11 body 12 × 12 mm, 7 mm hole for its threaded collar (M7 nut), 6 mm shaft about 20 mm
+  long; leave room for a 30 mm knob.
 - Touch pad: 15 × 11 mm module behind a thin (≤ 3 mm) patch of the case.
 - Air: a few vents near the Pi; the Pi 3 gets warm running the screen in software.
