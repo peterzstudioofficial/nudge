@@ -49,7 +49,7 @@ old phones, vapes or power banks (they can catch fire).
 | USB mic | an old USB webcam or USB headset | £1.80 | plug in; Nudge uses the first mic it finds |
 | speaker | old wired earphones/headphones, or any speaker with an aux cable | £2.50 | into the Pi's 3.5 mm jack |
 | dial + touch pad (KY-040, TTP223) | an **old USB mouse**, taken out of its shell (2–3 screws) and mounted in the case | £2 + 8 wires | wheel = the dial, pressing the wheel = push, right button = the touch pad (assistant). Works with no setup |
-| 4 keys + dial (buttons, KY-040) | a cheap **USB macro pad with 4 keys and a knob** (`4 key 1 knob macro keyboard`, about £4) | 13 wires | set its keys to 1, 2, 3, 4 and the knob to ← / → / Enter with the seller's free app on your PC, once. Proper clicky keys, no wiring |
+| 4 keys + dial (buttons, KY-040) | a **USB macro pad with 4 keys and a knob** (`4 key 1 knob macro keyboard`, about £15 in the UK; only worth it for nicer keys) | 13 wires | set its keys to 1, 2, 3, 4 and the knob to ← / → / Enter with the seller's free app on your PC, once. Proper clicky keys, no wiring |
 
 With an old charger, SD card, webcam, earphones and mouse, the wall costs about **£12** in new
 parts (screen, LED panel, buttons, switches, delivery).
@@ -91,8 +91,10 @@ white/black GND → 9, green DIN → 40. Use male-to-female jumpers if the plug 
 **Dial** (KY-040, 5 wires): CLK → 11, DT → 13, SW → 15, + → 1, GND → 14. The + must go to pin 1
 (3.3 V), never to 5 V.
 
-**Touch pad** (TTP223, 3 wires): VCC → 17, GND → 20, I/O → 37. It works through up to about 3 mm
-of plastic, so it can sit behind the case wall.
+**Touch pad** (TTP223, 3 wires): VCC → 17, GND → 20, I/O → 37. It feels a light touch through up to
+about 3 mm of plastic, wood or card, so it sits hidden behind the case wall. For a bigger or more
+sensitive area, press a patch of kitchen foil or copper tape against its round pad (no soldering).
+Leave its small A and B pads unbridged so it works as a normal momentary pad.
 
 **Keys** (4 buttons, 8 wires, no soldering): slide jumpers' female ends onto the button legs.
 Use two **diagonally opposite** legs on each button: diagonal legs always connect when pressed,
