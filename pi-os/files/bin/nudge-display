@@ -10,7 +10,8 @@
 # The SPI screen becomes the only display: the kernel's panel-mipi-dbi driver draws it, and the
 # kiosk draws in software (fine at 320x240). HDMI puts everything back as Raspberry Pi OS had it.
 set -euo pipefail
-[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+# (tests point NUDGE_BOOT at a copy and run without root)
+[ "$(id -u)" = 0 ] || [ -n "${NUDGE_BOOT:-}" ] || exec sudo "$0" "$@"
 
 BOOT=${NUDGE_BOOT:-/boot/firmware}; [ -d "$BOOT" ] || BOOT=/boot
 CFG="$BOOT/config.txt"
