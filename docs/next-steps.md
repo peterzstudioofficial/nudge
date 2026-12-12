@@ -11,15 +11,15 @@ accounts or decisions only you can make. In order:
 - [ ] OpenRouter account settings: logging **off**, ZDR guardrail **on**, model allowlist from
       `docs/openrouter-guardrail.md`, monthly limit **$5**.
 
-## 2. Build the wall (an afternoon)
+## 2. Build the wall (an afternoon, under £20 of parts)
 
+- [ ] Order the parts in [build-the-wall.md](build-the-wall.md) (one AliExpress order, about
+      £17; 2–3 weeks). You need a microSD card and a Pi 3 power supply too.
 - [ ] Flash the Pi image (Actions → build → Run workflow → tick **image**) or run `install.sh`
-      on Pi OS Lite. See `docs/first-run.md`.
-- [ ] Wire the parts: 4 keys, dial, touch pad, mic + mic switch, 5×5 LEDs + light bar, NFC
-      (`pi-os/gpio/nudge_gpio.py` lists the pins). Then
-      `sudo systemctl stop nudge-gpio && sudo /opt/nudge/venv/bin/python /opt/nudge/gpio/nudge_gpio.py --selftest && sudo systemctl start nudge-gpio`:
-      a light should run across the matrix and the bar should fill.
-- [ ] Check `NUDGE_BAR_LEDS` in `/etc/nudge/gpio.env` matches your light bar.
+      on Pi OS Lite. It sets up the 2.8" screen by itself.
+- [ ] Wire it with jumper wires, following the pin map in build-the-wall.md (no soldering).
+- [ ] `sudo nudge selftest`: the lights run from the top-left of the 5×5, then it ticks off each
+      key, the dial, the touch pad and the mic switch as you use them.
 - [ ] Tailscale: scan the QR on first boot and sign in (free account).
 - [ ] Import your setup pack: `sudo nudge import nudge-setup.json` (the file from the chat; it
       also carries your logo and wordmark). Keep it private: it isn't in git.

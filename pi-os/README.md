@@ -118,58 +118,65 @@ Layout:
 
 ## Screen
 
-Any HDMI screen works. The UI is designed at 320×240 and scales to fill the screen, widening for
-wide screens. Tested at 1024×600 (Waveshare 7") and 800×480 (5"). Touch works if the screen has
-USB touch. Brightness follows the time of day and the "doze" states.
-
-If the picture is black or the wrong size:
+The default is the cheap build's **2.8" or 3.2" ILI9341 SPI screen** (320×240) on jumper wires:
+the UI is designed at exactly 320×240, so it's pixel for pixel. The installer sets it up; to
+change it later:
 
 ```sh
-sudo ./install.sh --update --screen 1024x600   # or 800x480, 1280x800 …
+sudo nudge display spi            # the SPI screen (add: flip, rgb, invert, slow)
+sudo nudge display hdmi           # any HDMI screen (UI scales up, widening for wide screens)
 sudo reboot
 ```
 
-## Wiring (BCM numbers)
+On the SPI screen the kernel's `panel-mipi-dbi` driver draws it (the start-up commands are written
+to `/lib/firmware/panel.bin` by `gpio/make_panel.py`), the GPU's KMS driver is switched off, and
+the kiosk draws in software. For HDMI with the wrong size: `sudo ./install.sh --update --screen 1024x600`.
+
+## Wiring (BCM numbers, header pins in brackets)
+
+The step-by-step build with the parts list is in [`../docs/build-the-wall.md`](../docs/build-the-wall.md).
 
 ```
-                      3V3  (1) (2)  5V  ─── LED strip +5V (use a separate 5V 2A supply for >20 LEDs)
-                            …
- dial A ── GPIO17 (11) (12) GPIO18
- dial B ── GPIO27 (13) (14) GND ─── common ground (buttons, dial, LED strip)
- dial push GPIO22 (15) (16) GPIO23
-                      3V3 (17) (18) GPIO24
- LEDs DIN ─ GPIO10 (19) (20) GND           ← SPI MOSI, via a 330 Ω resistor (+ 74AHCT125 level shifter ideally)
-                            …
- key 1 ─── GPIO5  (29) (30) GND
- key 2 ─── GPIO6  (31) (32) GPIO12 ─── dial LED (via 220 Ω)
- key 3 ─── GPIO13 (33) (34) GND
- key 4 ─── GPIO19 (35) (36) GPIO16 ─── mic switch (closed = mic on)
- touch ─── GPIO26 (37) (38) GPIO20 ─── power switch (closed = on)
-                      GND (39) (40) GPIO21
+ dial + ─── 3V3  (1) (2)  5V ─── screen VCC
+                 (3) (4)  5V ─── LED panel +5V
+                 (5) (6)  GND ── screen GND
+                 (7) (8)
+       LED GND ─ GND  (9) (10)
+ dial CLK ─ GPIO17 (11) (12)
+ dial DT ── GPIO27 (13) (14) GND ── dial GND
+ dial SW ── GPIO22 (15) (16) GPIO23 ── screen LED (backlight)
+ touch VCC ─ 3V3 (17) (18) GPIO24 ── screen DC
+ screen SDI GPIO10 (19) (20) GND ── touch GND
+                 (21) (22) GPIO25 ── screen RESET
+ screen SCK GPIO11 (23) (24) GPIO8 ─── screen CS
+ key 1 GND ─ GND (25) (26)
+                 …
+ key 1 ─── GPIO5  (29) (30) GND ── key 2 GND
+ key 2 ─── GPIO6  (31) (32)
+ key 3 ─── GPIO13 (33) (34) GND ─── mic switch (side leg)
+ key 4 ─── GPIO19 (35) (36) GPIO16 ─ mic switch (middle leg)
+ touch I/O GPIO26 (37) (38)
+ key 3+4 GND ─ GND (39) (40) GPIO21 ─ LED panel DIN
 ```
 
 | part | pins | notes |
 |---|---|---|
-| 4 keys | GPIO 5, 6, 13, 19 → GND | internal pull-ups, no resistors needed |
-| rotary encoder (EC11) | A 17, B 27, push 22, C → GND | |
-| touch pad (TTP223) | OUT → 26, VCC 3V3, GND | active high |
-| mic switch (DPDT) | one pole GPIO16 → GND, other pole cuts the USB mic's 5 V | the mic is physically off, not just muted |
-| power switch | GPIO20 → GND | open = the wall goes into night mode |
-| WS2812 chain | DIN GPIO10 | 25 LEDs (5×5 matrix, row by row) then the 16-LED light bar |
-| dial LED | GPIO12 → 220 Ω → LED → GND | PWM |
-| NFC | USB reader that types tag IDs (e.g. an ACR122U in keyboard mode, or a cheap 125 kHz / 13.56 MHz USB reader) | set `NUDGE_NFC_DEVICE` in `/etc/nudge/gpio.env` (see `ls /dev/input/by-id/`) |
+| SPI screen (ILI9341) | VCC 5V, GND, CS GPIO8, RESET 25, DC 24, SDI GPIO10, SCK GPIO11, LED 23 | SDO and the touch pins stay unconnected |
+| 4 keys | GPIO 5, 6, 13, 19 → GND (25, 30, 39) | internal pull-ups; diagonal legs; key 4 shares key 3's ground through the button |
+| rotary encoder (KY-040) | CLK 17, DT 27, SW 22, + 3V3, GND | + must be 3.3 V, never 5 V |
+| touch pad (TTP223) | I/O 26, VCC 3V3, GND | active high |
+| mic switch | middle leg GPIO16, a side leg → GND | on = towards the GND side. `NUDGE_MIC_SWITCH=0` if there isn't one |
+| power switch (optional) | GPIO20 → GND | set `NUDGE_POWER_SWITCH=1`; open = night mode |
+| WS2812 lights | DIN GPIO21 (PCM), 5V, GND | an 8×8 panel: the 5×5 in its top rows, the bar along the bottom (`NUDGE_LED_LAYOUT=panel8`, `NUDGE_LED_ROTATE`). Or a 5×5 board + bar strip: `chain` |
+| dial LED (optional) | GPIO12 → 220 Ω → LED → GND | software PWM |
+| NFC (optional) | USB reader that types tag IDs | set `NUDGE_NFC_DEVICE` in `/etc/nudge/gpio.env` |
 | mic | any USB mic | only needed for voice |
-| speaker | any USB or 3.5 mm speaker | optional: spoken replies (switch on in setup) |
+| speaker (optional) | the 3.5 mm jack, or USB | spoken replies |
 
-Test the hardware without the hub:
+Test the hardware without the hub: `sudo nudge selftest` (a light runs along the top row of the
+5×5 first, then the bar fills; it also reports which controls it found).
 
-```sh
-sudo systemctl stop nudge-gpio
-sudo -u nudge /opt/nudge/venv/bin/python /opt/nudge/gpio/nudge_gpio.py --selftest
-```
-
-Every part is optional. Anything missing is simply skipped, so a Pi with only a touchscreen works
-too.
+Every part is optional. Anything missing is simply skipped.
 
 ## Building the image yourself
 

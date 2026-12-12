@@ -5,6 +5,8 @@ The short checklist (including what's still to tell Claude) is in [next-steps.md
 
 ## 1. The wall (Raspberry Pi)
 
+Parts and wiring: [build-the-wall.md](build-the-wall.md) (under £20, no soldering).
+
 1. Either flash the image (Actions → build → "Run workflow" with **image** ticked, ~1 hour →
    artifact `nudge-os-image`) with Raspberry Pi Imager, or on Pi OS Lite 64-bit download the
    `nudge-pi` artifact and run `tar xzf nudge-pi.tar.gz && sudo bash nudge-pi/install.sh`.

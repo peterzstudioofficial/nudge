@@ -10,6 +10,8 @@
 #   nudge backup [DIR]        copy the database + secrets to DIR (default: ~)
 #   nudge import FILE.json    load a setup file (timetable, homework plan, birthdays, staff…)
 #   nudge calendar FILE.pdf   read a term's school calendar PDF
+#   nudge display spi|hdmi    which screen (spi: the cheap 2.8" one; add flip/rgb/invert/slow)
+#   nudge selftest            light the LEDs in order and check the controls
 #   nudge dev on [HOURS]      switch on the dev tools page (/dev) for a few hours (max 24)
 #   nudge dev off             switch them off now (an update or reinstall also removes them)
 set -e
@@ -88,11 +90,21 @@ case "$1" in
     [ -f "$2" ] || { echo "usage: nudge import nudge-setup.json"; exit 1; }
     curl -sf -X POST -H 'content-type: application/json' --data-binary "@$2" http://127.0.0.1:8788/api/config/import && echo
     ;;
+  display)
+    shift
+    exec /opt/nudge/bin/nudge-display "$@"
+    ;;
+  selftest)
+    systemctl stop nudge-gpio
+    set -a; . /etc/nudge/gpio.env; set +a
+    /opt/nudge/venv/bin/python /opt/nudge/gpio/nudge_gpio.py --selftest || true
+    systemctl start nudge-gpio
+    ;;
   calendar)
     [ -f "$2" ] || { echo "usage: nudge calendar calendar.pdf"; exit 1; }
     curl -sf -X POST -H 'content-type: application/pdf' --data-binary "@$2" http://127.0.0.1:8788/api/config/calendar && echo
     ;;
   *)
-    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
     ;;
 esac

@@ -16,10 +16,13 @@ Wiring (BCM numbering) — see pi-os/README.md for the full table:
   keys 1-4   GPIO 5, 6, 13, 19  (to GND, internal pull-ups)
   dial       A GPIO 17, B GPIO 27, push GPIO 22
   touch pad  GPIO 26            (TTP223 module, active high)
-  mic switch GPIO 16            (closed = mic on; the other pole cuts the mic's power)
-  power      GPIO 20            (closed = on)
-  WS2812     GPIO 10 (SPI MOSI) 25 matrix LEDs then 16 light-bar LEDs, one chain
-  dial LED   GPIO 12 (PWM)
+  mic switch GPIO 16            (closed = mic on; NUDGE_MIC_SWITCH=0 if there isn't one)
+  power      GPIO 20            (closed = on; only with NUDGE_POWER_SWITCH=1)
+  WS2812     GPIO 21 (PCM)      an 8x8 panel (5x5 + bar on it) or a 5x5 board then a bar strip
+  dial LED   GPIO 12 (software PWM)
+  screen     SPI0: GPIO 8, 10, 11 + DC 24, reset 25, backlight 23 (set up by `nudge display`)
+
+The lights use PCM on GPIO 21 so the screen can have SPI and the headphone jack keeps working.
 """
 
 import asyncio
@@ -30,7 +33,7 @@ import signal
 import sys
 import time
 
-from lights import Renderer
+from lights import Renderer, led_map
 
 HUB = os.environ.get("NUDGE_HUB_WS", "ws://127.0.0.1:8788/api/ws")
 PINS = {
@@ -44,7 +47,14 @@ PINS = {
     "dial_led": 12,
 }
 LED_MATRIX = 25
-LED_BAR = int(os.environ.get("NUDGE_BAR_LEDS", "16"))
+LED_LAYOUT = os.environ.get("NUDGE_LED_LAYOUT", "panel8")  # panel8 | chain
+LED_BAR = int(os.environ.get("NUDGE_BAR_LEDS", "8" if LED_LAYOUT == "panel8" else "16"))
+LED_PIN = int(os.environ.get("NUDGE_LED_PIN", "21"))
+LED_ROTATE = int(os.environ.get("NUDGE_LED_ROTATE", "0"))
+LED_SERPENTINE = os.environ.get("NUDGE_LED_SERPENTINE", "1") != "0"
+# Switches are optional: one that isn't fitted must not turn the mic or the wall off.
+MIC_SWITCH = os.environ.get("NUDGE_MIC_SWITCH", "1") != "0"
+POWER_SWITCH = os.environ.get("NUDGE_POWER_SWITCH", "0") == "1"
 LED_BRIGHTNESS = float(os.environ.get("NUDGE_LED_BRIGHTNESS", "0.35"))
 NFC_DEVICE = os.environ.get("NUDGE_NFC_DEVICE", "")  # e.g. /dev/input/by-id/usb-…-event-kbd
 
@@ -142,18 +152,23 @@ def setup_inputs(hub: Hub, loop: asyncio.AbstractEventLoop):
         touch = Button(PINS["touch"], pull_up=False, bounce_time=0.05)
         touch.when_pressed = lambda: (emit({"kind": "touch"}), loop.call_soon_threadsafe(start_listening))
         parts["touch"] = touch
-        mic = Button(PINS["mic"], pull_up=True, bounce_time=0.05)
-        mic.when_pressed = lambda: (emit({"kind": "mic", "on": True}), loop.call_soon_threadsafe(lambda: MIC and MIC.set_hw(True)))
-        mic.when_released = lambda: (emit({"kind": "mic", "on": False}), loop.call_soon_threadsafe(lambda: MIC and MIC.set_hw(False)))
-        parts["mic"] = mic
-        power = Button(PINS["power"], pull_up=True, bounce_time=0.05)
-        power.when_pressed = lambda: emit({"kind": "power", "on": True})
-        power.when_released = lambda: emit({"kind": "power", "on": False})
-        parts["power"] = power
+        mic_on, power_on = True, True
+        if MIC_SWITCH:
+            mic = Button(PINS["mic"], pull_up=True, bounce_time=0.05)
+            mic.when_pressed = lambda: (emit({"kind": "mic", "on": True}), loop.call_soon_threadsafe(lambda: MIC and MIC.set_hw(True)))
+            mic.when_released = lambda: (emit({"kind": "mic", "on": False}), loop.call_soon_threadsafe(lambda: MIC and MIC.set_hw(False)))
+            parts["mic"] = mic
+            mic_on = mic.is_pressed
+        if POWER_SWITCH:
+            power = Button(PINS["power"], pull_up=True, bounce_time=0.05)
+            power.when_pressed = lambda: emit({"kind": "power", "on": True})
+            power.when_released = lambda: emit({"kind": "power", "on": False})
+            parts["power"] = power
+            power_on = power.is_pressed
         # report switch positions once at start
-        emit({"kind": "mic", "on": mic.is_pressed})
-        loop.call_soon_threadsafe(lambda on=mic.is_pressed: MIC and MIC.set_hw(on))
-        emit({"kind": "power", "on": power.is_pressed})
+        emit({"kind": "mic", "on": mic_on})
+        loop.call_soon_threadsafe(lambda on=mic_on: MIC and MIC.set_hw(on))
+        emit({"kind": "power", "on": power_on})
         log("controls ready")
     except Exception as e:  # noqa: BLE001
         log("some controls unavailable:", e)
@@ -208,7 +223,8 @@ class Mic:
       - a question: after the touch pad or the wake word, audio streams to the hub (Gemini Live, or
         on-device speech-to-text) until the speaker pauses. The last ~1.2 s before the wake word is
         included, so "nudge, what's next" arrives whole.
-    Nothing is ever written to disk. The hardware mic switch cuts the mic's power and wins over all.
+    Nothing is ever written to disk. The mic switch wins over everything: off means nothing is read
+    (with a double-pole switch wired into the mic's power, it's physically off too).
     """
 
     CHUNK = 3200          # 0.1 s of 16 kHz 16-bit mono
@@ -395,14 +411,15 @@ class Lights:
         self.strip = None
         self.dial = None
         self.dial_v = -1.0
+        self.where, n = led_map(LED_LAYOUT, LED_BAR, LED_ROTATE, LED_SERPENTINE)
         try:
             from rpi_ws281x import PixelStrip  # pip install rpi-ws281x
 
-            n = LED_MATRIX + LED_BAR
-            # GPIO 10 = SPI; leaves PWM audio free on the Pi 3. LED_BRIGHTNESS caps the current.
-            self.strip = PixelStrip(n, 10, 800000, 10, False, int(255 * LED_BRIGHTNESS), 0)
+            # GPIO 21 = PCM: leaves SPI to the screen and PWM to the headphone jack.
+            # LED_BRIGHTNESS caps the current (the chain runs off the Pi's 5 V pin).
+            self.strip = PixelStrip(n, LED_PIN, 800000, 10, False, int(255 * LED_BRIGHTNESS), 0)
             self.strip.begin()
-            log(f"LED chain ready ({n} LEDs)")
+            log(f"LED chain ready ({n} LEDs on GPIO {LED_PIN}, {LED_LAYOUT})")
         except Exception as e:  # noqa: BLE001
             log("no WS2812 LEDs:", e)
         try:
@@ -417,8 +434,8 @@ class Lights:
             return
         from rpi_ws281x import Color
 
-        for i in range(min(self.strip.numPixels(), len(rgb) // 3)):
-            self.strip.setPixelColor(i, Color(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]))
+        for i in range(min(len(self.where), len(rgb) // 3)):
+            self.strip.setPixelColor(self.where[i], Color(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2]))
         self.strip.show()
 
     def dial_to(self, v: float):
@@ -482,6 +499,49 @@ async def main():
     log("stopped")
 
 
+def selftest_controls(secs):
+    """Prints each control as it's used, so the wiring can be checked one part at a time."""
+    try:
+        from gpiozero import Button, RotaryEncoder
+    except Exception as e:  # noqa: BLE001
+        print("controls: gpiozero not available:", e)
+        return
+    seen = set()
+
+    def saw(name):
+        seen.add(name.split()[0])
+        print("  ✓", name, flush=True)
+
+    parts = []
+    for i, pin in enumerate(PINS["keys"]):
+        b = Button(pin, pull_up=True, bounce_time=0.02)
+        b.when_pressed = lambda i=i: saw(f"key{i + 1} pressed")
+        parts.append(b)
+    enc = RotaryEncoder(PINS["enc_a"], PINS["enc_b"], max_steps=0, bounce_time=0.002)
+    enc.when_rotated_clockwise = lambda: saw("dial turned right")
+    enc.when_rotated_counter_clockwise = lambda: saw("dial turned left")
+    push = Button(PINS["enc_btn"], pull_up=True, bounce_time=0.03)
+    push.when_pressed = lambda: saw("dial pressed")
+    touch = Button(PINS["touch"], pull_up=False, bounce_time=0.05)
+    touch.when_pressed = lambda: saw("touchpad touched")
+    parts += [enc, push, touch]
+    if MIC_SWITCH:
+        mic = Button(PINS["mic"], pull_up=True, bounce_time=0.05)
+        mic.when_pressed = lambda: saw("mic switch on")
+        mic.when_released = lambda: saw("mic switch off")
+        parts.append(mic)
+        print(f"  mic switch is {'ON' if mic.is_pressed else 'OFF'} now")
+    print(f"controls: for {secs} s, press each key, turn and press the dial, touch the pad, flip the mic switch…")
+    end = time.monotonic() + secs
+    want = {"key1", "key2", "key3", "key4", "dial", "touchpad"} | ({"mic"} if MIC_SWITCH else set())
+    while time.monotonic() < end and not want <= seen:
+        time.sleep(0.1)
+    missing = sorted(want - seen)
+    print("controls: all working" if not missing else f"controls: nothing from {', '.join(missing)} (check those wires)")
+    for p in parts:
+        p.close()
+
+
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         # Quick check that the lights and inputs initialise, without a hub.
@@ -493,8 +553,11 @@ if __name__ == "__main__":
             if out:
                 lights.write(out)
             lights.dial_to(k / 25)
-            time.sleep(0.05)
+            time.sleep(0.12)  # slow enough to see which corner it starts in
         lights.off()
+        print("lights: a light should have run along the TOP row of the 5x5 first, left to right,")
+        print("        then down row by row, while the bar filled. Wrong corner? Set NUDGE_LED_ROTATE.")
+        selftest_controls(int(os.environ.get("NUDGE_SELFTEST_SECS", "30")))
         print("selftest done")
         sys.exit(0)
     try:

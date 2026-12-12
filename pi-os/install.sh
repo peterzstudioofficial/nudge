@@ -7,7 +7,8 @@
 #
 # Options:
 #   --no-models        skip the on-device AI models (speech-to-text ~45 MB, smart search ~23 MB)
-#   --screen WxH       force an HDMI mode, e.g. --screen 1024x600 (only if the screen stays black)
+#   --display spi|hdmi spi (default): the cheap 2.8" SPI screen on jumper wires; hdmi: an HDMI screen
+#   --screen WxH       force an HDMI mode, e.g. --screen 1024x600 (implies --display hdmi)
 #   --lan-only-ssh     keep SSH reachable from the home network (default: yes; tailnet always)
 #   --no-tailscale     skip Tailscale (phones then only work on the home Wi-Fi)
 #   --hostname NAME    default: nudge
@@ -16,14 +17,15 @@
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-MODE=full MODELS=1 SCREEN="" TAILSCALE=1 HOST=nudge
+MODE=full MODELS=1 SCREEN="" DISPLAY_KIND=spi TAILSCALE=1 HOST=nudge
 while [ $# -gt 0 ]; do
   case "$1" in
     --update) MODE=update ;;
     --image) MODE=image ;;
     --no-models) MODELS=0 ;;
     --voice) ;; # old flag: speech is now part of the normal install
-    --screen) SCREEN="$2"; shift ;;
+    --screen) SCREEN="$2"; DISPLAY_KIND=hdmi; shift ;;
+    --display) DISPLAY_KIND="$2"; shift ;;
     --no-tailscale) TAILSCALE=0 ;;
     --hostname) HOST="$2"; shift ;;
     --lan-only-ssh) ;;
@@ -297,7 +299,6 @@ tune() {
     {
       echo "# >>> nudge (managed by install.sh)"
       echo "[all]"
-      echo "dtparam=spi=on"
       echo "dtparam=audio=on"
       echo "disable_splash=1"
       echo "hdmi_force_hotplug=1"
@@ -306,11 +307,16 @@ tune() {
         echo "hdmi_group=2"; echo "hdmi_mode=87"; echo "hdmi_cvt=${SCREEN%x*} ${SCREEN#*x} 60 6 0 0 0"
       fi
       echo "[pi4]"
-      echo "# keeps the LED strip's SPI clock steady"
+      echo "# keeps the SPI screen's clock steady"
       echo "core_freq_min=500"
       echo "[all]"
       echo "# <<< nudge"
     } >> "$cfg"
+  fi
+  # Which screen: the SPI one (default) or HDMI. `sudo nudge display …` changes it later.
+  if [ -f "$cfg" ]; then
+    NUDGE_BOOT="$BOOT" /opt/nudge/bin/nudge-display "$DISPLAY_KIND" >/dev/null || warn "couldn't set up the $DISPLAY_KIND screen (sudo nudge display $DISPLAY_KIND)"
+    say "Screen: $DISPLAY_KIND"
   fi
   if [ -f "$cmd" ]; then
     local line; line=$(head -1 "$cmd")
@@ -349,7 +355,7 @@ finish() {
     • everything else:         nudge  (shows all commands)
 
 EOF
-  [ "$MODE" = full ] && echo "  Reboot once to switch on SPI, the kiosk and quiet boot:  sudo reboot"
+  [ "$MODE" = full ] && echo "  Reboot once to switch on the screen, the kiosk and quiet boot:  sudo reboot"
 }
 
 if [ "$MODE" = update ]; then

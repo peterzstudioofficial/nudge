@@ -1,0 +1,61 @@
+#!/bin/bash
+# Which screen the wall uses. Run with sudo, then reboot.
+#
+#   nudge-display spi [flip] [rgb] [invert] [slow]
+#       the 2.8"/3.2" ILI9341 SPI screen (320x240) on jumper wires — the cheap build
+#       flip    picture upside down        rgb     red and blue swapped
+#       invert  colours inverted (IPS)     slow    garbled picture (long wires): half speed
+#   nudge-display hdmi      an HDMI screen
+#
+# The SPI screen becomes the only display: the kernel's panel-mipi-dbi driver draws it, and the
+# kiosk draws in software (fine at 320x240). HDMI puts everything back as Raspberry Pi OS had it.
+set -euo pipefail
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+
+BOOT=${NUDGE_BOOT:-/boot/firmware}; [ -d "$BOOT" ] || BOOT=/boot
+CFG="$BOOT/config.txt"
+GPIO=${NUDGE_GPIO_DIR:-/opt/nudge/gpio}
+FW=${NUDGE_FIRMWARE_DIR:-/lib/firmware}
+ENV=${NUDGE_ETC:-/etc/nudge}/display.env
+MODE=${1:-spi}; shift || true
+has() { case " $* " in *" $OPT "*) return 0 ;; esac; return 1; }
+
+[ -f "$CFG" ] || { echo "no $CFG"; exit 1; }
+sed -i '/^# >>> nudge display/,/^# <<< nudge display/d' "$CFG"
+
+case "$MODE" in
+  spi)
+    SPEED=32000000
+    FLAGS=()
+    for OPT in "$@"; do
+      case "$OPT" in
+        flip|rgb|invert) FLAGS+=("--$OPT") ;;
+        slow) SPEED=16000000 ;;
+        *) echo "unknown option $OPT (flip, rgb, invert, slow)"; exit 1 ;;
+      esac
+    done
+    mkdir -p "$FW"
+    python3 "$GPIO/make_panel.py" "$FW/panel.bin" "${FLAGS[@]}" >/dev/null
+    # The GPU's own display driver would take the screen session; the SPI panel is the screen now.
+    sed -i -E 's/^(dtoverlay=vc4-f?kms-v3d.*)$/#nudge-spi# \1/' "$CFG"
+    {
+      echo "# >>> nudge display (sudo nudge display hdmi undoes this)"
+      echo "[all]"
+      echo "dtoverlay=mipi-dbi-spi,spi0-0,speed=$SPEED"
+      echo "dtparam=width=320,height=240"
+      echo "dtparam=reset-gpio=25,dc-gpio=24,backlight-gpio=23"
+      echo "# <<< nudge display"
+    } >> "$CFG"
+    mkdir -p "$(dirname "$ENV")"
+    printf 'WLR_RENDERER=pixman\nWLR_NO_HARDWARE_CURSORS=1\nNUDGE_SOFTWARE_DRAW=1\n' > "$ENV"
+    ;;
+  hdmi)
+    sed -i -E 's/^#nudge-spi# //' "$CFG"
+    rm -f "$ENV"
+    ;;
+  *)
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+    exit 1
+    ;;
+esac
+echo "screen: $MODE${*:+ ($*)}. Restart to use it: sudo reboot"

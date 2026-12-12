@@ -4,7 +4,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lights import GAMMA, Renderer, anim_level, frame_at  # noqa: E402
+from lights import GAMMA, Renderer, anim_level, frame_at, led_map  # noqa: E402
 
 OFF = {"c": "#000000", "o": 0, "anim": "none"}
 
@@ -88,6 +88,21 @@ def test_cost_per_draw():
     print(f"  one animated draw: {ms:.3f} ms")
     assert ms < 5
 
+
+def test_led_layouts():
+    pos, n = led_map("chain", 16)
+    assert n == 41 and pos == list(range(41))
+    pos, n = led_map("panel8", 8)
+    assert n == 64 and len(pos) == 33 and len(set(pos)) == 33  # 25 cells + 8 bar, all different
+    assert pos[:5] == [1, 2, 3, 4, 5]  # top row, columns 1-5
+    assert pos[5:10] == [14, 13, 12, 11, 10]  # the second row snakes back
+    assert pos[25:] == [63, 62, 61, 60, 59, 58, 57, 56]  # the bar: bottom row (snaking too)
+    for rot in (90, 180, 270):
+        p, _ = led_map("panel8", 8, rot)
+        assert all(0 <= i < 64 for i in p) and len(set(p)) == 33
+    assert led_map("panel8", 8, 180)[0][0] == 57  # turned round: the top-left cell is in the last row
+    p, _ = led_map("panel8", 8, 0, serpentine=False)
+    assert p[5] == 9 and p[25:] == list(range(56, 64))
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

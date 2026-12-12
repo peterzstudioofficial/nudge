@@ -199,3 +199,30 @@ class Renderer:
             return None, wait
         self.last = out
         return out, wait
+
+
+# --------------------------------------------------------------------------- wiring layouts
+
+
+def led_map(layout="panel8", n_bar=8, rotate=0, serpentine=True):
+    """
+    Where each LED the renderer draws (25 matrix cells, row by row, then the bar) sits on the
+    chain. Returns (positions, chain_length).
+
+    - "chain": a 5x5 matrix board followed by a separate bar strip (25 + n_bar LEDs).
+    - "panel8": one 8x8 WS2812 panel (64 LEDs, the cheap build). The 5x5 shows in the top five
+      rows, columns 1-5; the bar is the bottom row (up to 8 LEDs). The case hides the rest.
+      `rotate` (0/90/180/270) is how the panel is turned in the case; `serpentine` for panels
+      whose rows snake (most flexible ones) rather than all running the same way.
+    """
+    if layout != "panel8":
+        return list(range(25 + n_bar)), 25 + n_bar
+
+    def phys(x, y):
+        for _ in range((rotate // 90) % 4):
+            x, y = 7 - y, x
+        return y * 8 + (7 - x if serpentine and y % 2 else x)
+
+    cells = [phys(1 + c, r) for r in range(5) for c in range(5)]
+    bar = [phys(x, 7) for x in range(min(n_bar, 8))]
+    return cells + bar, 64

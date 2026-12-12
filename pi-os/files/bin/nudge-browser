@@ -17,6 +17,11 @@ case "$MODEL" in
   *"Pi 4"*|*"Pi 5"*|*"Pi 400"*|*"Compute Module 4"*|*"Compute Module 5"*) EXTRA="$EXTRA --ignore-gpu-blocklist --enable-gpu-rasterization" ;;
 esac
 
+# The cheap SPI screen has no GPU behind it: Chromium draws in software (fine at 320x240).
+if [ "${NUDGE_SOFTWARE_DRAW:-0}" = 1 ]; then
+  EXTRA="$EXTRA --disable-gpu --disable-gpu-compositing --force-device-scale-factor=1"
+fi
+
 # shellcheck disable=SC2086
 exec "$CHROME" \
   --kiosk --app=http://127.0.0.1:8788/screen/ \
