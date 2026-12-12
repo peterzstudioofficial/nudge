@@ -169,6 +169,8 @@ The step-by-step build with the parts list is in [`../docs/build-the-wall.md`](.
 | power switch (optional) | GPIO20 → GND | set `NUDGE_POWER_SWITCH=1`; open = night mode |
 | WS2812 lights | DIN GPIO21 (PCM), 5V, GND | an 8×8 panel: the 5×5 in its top rows, the bar along the bottom (`NUDGE_LED_LAYOUT=panel8`, `NUDGE_LED_ROTATE`). Or a 5×5 board + bar strip: `chain` |
 | dial LED (optional) | GPIO12 → 220 Ω → LED → GND | software PWM |
+| upgrade: mechanical keys | each switch: signal pin to its key GPIO, other pin to GND 25 / 30 / 39 / **32** | GPIO12 (pin 32) and GPIO4 (pin 7) are held low as extra grounds (`NUDGE_GND_PINS=12,4`, default); the dial LED is then off |
+| upgrade: bare encoder (Bourns PEC11R) | A → 17, B → 27, C → GND (14), switch → 22 and pin 7 | no 3.3 V needed. See docs/build-the-wall.md, "Make it feel good" |
 | NFC (optional) | USB reader that types tag IDs | set `NUDGE_NFC_DEVICE` in `/etc/nudge/gpio.env` |
 | mic | any USB mic | only needed for voice |
 | speaker (optional) | the 3.5 mm jack, or USB | spoken replies |

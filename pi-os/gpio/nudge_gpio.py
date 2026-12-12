@@ -14,6 +14,7 @@ daemon runs on a bare Pi with only a touchscreen.
 
 Wiring (BCM numbering) — see pi-os/README.md for the full table:
   keys 1-4   GPIO 5, 6, 13, 19  (to GND, internal pull-ups)
+  extra GND  GPIO 12, 4 held low when NUDGE_GND_PINS=12,4 (for mechanical keys / a bare encoder)
   dial       A GPIO 17, B GPIO 27, push GPIO 22
   touch pad  GPIO 26            (TTP223 module, active high)
   mic switch GPIO 16            (closed = mic on; NUDGE_MIC_SWITCH=0 if there isn't one)
@@ -54,6 +55,23 @@ LED_ROTATE = int(os.environ.get("NUDGE_LED_ROTATE", "0"))
 LED_SERPENTINE = os.environ.get("NUDGE_LED_SERPENTINE", "1") != "0"
 # Switches are optional: one that isn't fitted must not turn the mic or the wall off.
 MIC_SWITCH = os.environ.get("NUDGE_MIC_SWITCH", "1") != "0"
+# Spare GPIOs held low as extra grounds for switches (the Pi has only 8 GND pins; mechanical key
+# switches and a bare encoder each need their own). Only ever for switches: the current is tiny.
+GND_PINS = [int(x) for x in os.environ.get("NUDGE_GND_PINS", "").replace(" ", "").split(",") if x]
+_grounds = []
+
+
+def setup_grounds():
+    if not GND_PINS or _grounds:
+        return
+    try:
+        from gpiozero import OutputDevice
+
+        for pin in GND_PINS:
+            _grounds.append(OutputDevice(pin, initial_value=False))
+        log("extra grounds on GPIO", ", ".join(map(str, GND_PINS)))
+    except Exception as e:  # noqa: BLE001
+        log("couldn't set up extra grounds:", e)
 POWER_SWITCH = os.environ.get("NUDGE_POWER_SWITCH", "0") == "1"
 LED_BRIGHTNESS = float(os.environ.get("NUDGE_LED_BRIGHTNESS", "0.35"))
 NFC_DEVICE = os.environ.get("NUDGE_NFC_DEVICE", "")  # e.g. /dev/input/by-id/usb-…-event-kbd
@@ -126,6 +144,7 @@ class Hub:
 
 
 def setup_inputs(hub: Hub, loop: asyncio.AbstractEventLoop):
+    setup_grounds()
     try:
         from gpiozero import Button, RotaryEncoder
     except Exception as e:  # noqa: BLE001
@@ -449,7 +468,8 @@ class Lights:
         try:
             from gpiozero import PWMLED
 
-            self.dial = PWMLED(PINS["dial_led"])
+            # the dial LED's pin may be in use as an extra ground instead
+            self.dial = None if PINS["dial_led"] in GND_PINS else PWMLED(PINS["dial_led"])
         except Exception:  # noqa: BLE001
             self.dial = None
 
@@ -536,6 +556,7 @@ def selftest_controls(secs):
         seen.add(name.split()[0])
         print("  ✓", name, flush=True)
 
+    setup_grounds()
     parts = []
     for i, pin in enumerate(PINS["keys"]):
         b = Button(pin, pull_up=True, bounce_time=0.02)

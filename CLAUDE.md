@@ -14,6 +14,10 @@ the Windows app (windows-desktop) and shared code (shared). Docs live in docs/.
 - Safe means low-voltage, USB- or battery-powered parts used as they are. Never suggest opening
   mains chargers or plugs, or salvaging lithium cells.
 - Prefer parts with pins already soldered, plug-in connectors and jumper wires: no soldering.
+- Think about how it looks and feels, not just whether it works: things he touches every day
+  should feel satisfying (tactile or clicky key switches, a detented encoder, a heavy metal knob)
+  and look finished (diffused lights, a clean case). Give the cheap pick and the nice pick, with
+  the price difference against the £20.
 - Prices: give UK estimates, say they are estimates, and give search terms.
 
 ## Rules that always apply

@@ -54,6 +54,31 @@ old phones, vapes or power banks (they can catch fire).
 With an old charger, SD card, webcam, earphones and mouse, the wall costs about **£12** in new
 parts (screen, LED panel, buttons, switches, delivery).
 
+## Make it feel good
+
+The keys and the dial are what you touch every day, so they're worth a few pounds more.
+Prices seen in search results on 12 December 2026; check before buying.
+
+| part | pick | about | why |
+|---|---|---|---|
+| keys | 4 mechanical keyboard switches, e.g. Gateron Brown (tactile bump) or Outemu clicky, 10-pack from Mechbox (UK) | £2–£5.50 | a proper keyboard feel; their two pins take female jumper ends |
+| keycaps | print them on your Bambu (lots of MX keycap models on Printables), or blank XDA/DSA caps | free–£3 | match the case colour |
+| key plate | print a plate with 14 × 14 mm square holes, 1.5 mm thick; the switches clip in | free | solid, no wobble |
+| dial encoder | Bourns PEC11R-4220F-S0024 (24 firm clicks a turn, 20 mm D shaft), Farnell UK | £1.67 + VAT | crisper clicks than a KY-040 |
+| dial knob | a solid aluminium knob, 30–40 mm, for a 6 mm shaft: grub-screw fit, or push-fit for the D shaft (e.g. the 38 × 22 mm one on Amazon UK) | £2–£10 | the weight makes it spin smoothly and feel expensive |
+| light diffuser | print a 0.6 mm white layer over the 5×5 window, or 3 mm opal acrylic | free–£2 | soft glowing squares instead of dots |
+
+With these, the wall comes to roughly £21–£28 plus postage, mostly depending on the knob. Buying
+the screen and LED panel on AliExpress instead of eBay saves about £4.
+
+**Wiring for these** (the map below covers the cheap buttons and the KY-040; swap in these lines):
+- each key switch has two pins: signal to its key pin (29, 31, 33, 35), the other to a ground:
+  key 1 → 25, key 2 → 30, key 3 → 39, key 4 → **32**;
+- the bare encoder: the middle pin of the three (C) → 14, the outer two → 11 and 13 (swap them if
+  it turns the wrong way), one push pin → 15, the other push pin → **7**.
+Pins 32 and 7 are spare GPIOs that Nudge holds at ground for switches (`NUDGE_GND_PINS=12,4`, on
+by default). Pin 1 (3.3 V) is then free: the encoder doesn't need it.
+
 ## Wiring (29 jumper wires)
 
 Unplug the Pi first. Pin numbers are the Pi's header pins: pin 1 is the corner nearest the SD
