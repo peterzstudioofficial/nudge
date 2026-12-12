@@ -14,13 +14,13 @@ in **one order** so it ships together (2–3 weeks), and pick listings whose pho
 | 1 | 2.8" SPI screen, 320×240, ILI9341, no touch | `2.8 inch SPI TFT ILI9341 240x320` | £5.00 |
 | 2 | 8×8 WS2812B flexible LED panel (64 LEDs) | `WS2812B 8x8 flexible panel` | £4.00 |
 | 3 | Gateron Brown keyboard switches (soft bump), 10-pack. Rounder bump: Wingtree Matcha Cream (light tactile), about £3 at The Thoc Exchange | `Gateron brown switches 10pcs` | £2.00 |
-| 4 | EC11 rotary encoder with a 20 mm D shaft (pack of 2–5) | `EC11 rotary encoder 20mm D shaft` | £0.80 |
+| 4 | KY-040 rotary encoder module (pins already fitted; throw its plastic knob away) | `KY-040 rotary encoder` | £1.00 |
 | 5 | solid aluminium knob, about 30 mm, 6 mm shaft, grub screw | `aluminium knob 30mm 6mm grub screw` | £2.50 |
 | 6 | TTP223 capacitive touch module (pack of 5) | `TTP223 touch module` | £1.00 |
 | 7 | USB mini microphone | `USB mini microphone` | £1.80 |
 | 8 | mini slide switches SS12D00 (pack of 10) | `SS12D00 slide switch` | £0.60 |
 | | delivery buffer | | £2.00 |
-| | **total** | | **≈ £19.70** |
+| | **total** | | **≈ £19.90** |
 | 9 | optional: mini speaker with a 3.5 mm plug | `mini speaker 3.5mm USB powered` | £2.50 |
 
 **Print these on your Bambu (free):** 4 keycaps (any MX keycap model on Printables), a key plate
@@ -29,15 +29,29 @@ over the lights so they glow as soft squares instead of dots.
 
 **Why these feel good:** keyboard switches give every press a proper bump or click, the encoder has
 firm clicks as it turns, and the metal knob's weight makes it spin smoothly. A grub-screw knob fits
-any 6 mm shaft, D-shaped or ridged.
+any 6 mm shaft, D-shaped or ridged, including the KY-040's.
 
 **Cheapest instead:** 12 × 12 mm tactile buttons with caps (`12x12 tactile push button with cap`,
-£1.20 for 10) and a KY-040 encoder module with its plastic knob (`KY-040 rotary encoder`, £1)
-in place of parts 3–5. Saves about £3, but they feel cheaper.
+£1.20 for 10) instead of the switches, and the KY-040's own plastic knob instead of the metal one.
+Saves about £3, but they feel cheaper.
 
-**Nicer still (over £20):** a Bourns PEC11R-4220F-S0024 encoder from Farnell UK (about £2 plus
-delivery, crisper clicks), Gateron switches from Mechbox UK, or a heavier 38 × 22 mm aluminium knob
-from Amazon UK (about £10).
+**Nicer still (over £20):** a heavier 38 × 22 mm aluminium knob from Amazon UK (about £10), or
+Wingtree Matcha Cream switches (rounder soft bump, about £3 at The Thoc Exchange).
+
+## Can it all be wired without soldering?
+
+| part | how it connects | |
+|---|---|---|
+| screen | 2.54 mm header pins, female jumper ends | yes: pick a listing with the pins soldered on |
+| LED panel | its 3-pin JST SM plug: push male jumper ends into it | yes: get the **flexible** panel with plugs, not a rigid board with only solder pads. Hot glue once it works |
+| key switches | a female jumper end onto each of the switch's 2 pins | probably: the pins are about the size of header pins, but this isn't confirmed. Test one when they arrive; if loose, squeeze the jumper's metal end gently with pliers. If it really won't hold, the tactile buttons wire for sure |
+| dial (KY-040) | 5 header pins | yes. A bare encoder's short pins hold jumpers badly, so the module is the one to get |
+| metal knob | grub screw onto the 6 mm shaft | yes: check the knob's hole is no deeper than about 12 mm |
+| touch pad (TTP223) | 3 header pins | yes: pick a listing with the pins soldered (some come loose) |
+| slide switch | 3 legs, 2.54 mm apart | yes |
+| mic, speaker | USB, 3.5 mm jack | yes |
+
+The lights run on GPIO21 (PCM), not GPIO18, so the headphone jack still works for the speaker.
 
 **Free alternatives:** any old wired speaker or earphones work instead of part 8 (they're only for
 spoken answers). A 3.2" ILI9341 screen is the same resolution if it's cheaper or you want it bigger.
@@ -77,14 +91,14 @@ Unplug the Pi first. Pin numbers are the Pi's header pins: pin 1 is the corner n
 card slot, odd pins along the inside row, even pins along the edge.
 
 ```
-               1 ●● 2  5V   → screen VCC
+ dial +   3.3V  1 ●● 2  5V   → screen VCC
                3 ●● 4  5V   → LED panel 5V (red)
                5 ●● 6  GND  → screen GND
-  dial push 2   7 ●● 8
+                7 ●● 8
  LED panel GND 9 ●● 10
- dial A       11 ●● 12
- dial B       13 ●● 14 GND  → dial C (middle pin)
- dial push 1  15 ●● 16      → screen LED
+ dial CLK     11 ●● 12
+ dial DT      13 ●● 14 GND  → dial GND
+ dial SW      15 ●● 16      → screen LED
  touch VCC    17 ●● 18      → screen DC
  screen SDI   19 ●● 20 GND  → touch GND
               21 ●● 22      → screen RESET
@@ -105,12 +119,9 @@ DC → 18, SDI (MOSI) → 19, SCK → 23, LED → 16. Leave SDO and any T_ pins 
 **LED panel** (3 wires into its input plug, the end with the arrow pointing *away*): red 5V → 4,
 white/black GND → 9, green DIN → 40. Use male-to-female jumpers if the plug is a socket.
 
-**Dial** (EC11 encoder, 5 wires): it has 3 pins on one side and 2 on the other. The 3: middle (C)
-→ 14, the outer two → 11 and 13 (swap them if it turns the wrong way). The 2 (the push): one → 15,
-the other → 7. Female jumper ends push onto its pins. Fit it through a 7 mm hole with its nut, then
-tighten the knob's grub screw onto the shaft.
-*Cheapest build:* the KY-040 module instead: CLK → 11, DT → 13, SW → 15, GND → 14, + → 1. The +
-must go to pin 1 (3.3 V), never to 5 V.
+**Dial** (KY-040, 5 wires): CLK → 11, DT → 13, SW → 15, GND → 14, + → 1. The + must go to pin 1
+(3.3 V), never to 5 V. Fit it through a 7 mm hole with its nut, then tighten the metal knob's grub
+screw onto the shaft. Turns the wrong way? Swap the wires on 11 and 13.
 
 **Touch pad** (TTP223, 3 wires): VCC → 17, GND → 20, I/O → 37. It feels a light touch through up to
 about 3 mm of plastic, wood or card, so it sits hidden behind the case wall. For a bigger or more
@@ -122,8 +133,8 @@ jumpers' female ends onto each switch's two pins (either way round).
 - signal: key 1 → 29, key 2 → 31, key 3 → 33, key 4 → 35;
 - ground: key 1 → 25, key 2 → 30, key 3 → 39, key 4 → 32.
 
-Pins 32 and 7 aren't normally grounds: Nudge holds them at ground for the switches
-(`NUDGE_GND_PINS=12,4` in `/etc/nudge/gpio.env`, on by default). *Cheapest build:* tactile buttons
+Pin 32 isn't normally a ground: Nudge holds it at ground for key 4 (`NUDGE_GND_PINS=12` in
+`/etc/nudge/gpio.env`, on by default). *Cheapest build:* tactile buttons
 wire the same way, using two diagonally opposite legs.
 A dab of hot glue holds the jumpers on the legs once it all works.
 
@@ -161,7 +172,7 @@ separate 5 V supply for the panel.
 | Lights flicker or wrong colours | shorten the DIN wire; brightness is capped by `NUDGE_LED_BRIGHTNESS` |
 | Mic always off | the switch is the other way, or set `NUDGE_MIC_SWITCH=0` if you didn't fit one |
 | Dial goes the wrong way | swap the wires on pins 11 and 13 |
-| A key or the dial push does nothing | check its ground wire; pins 32 and 7 only work as grounds once Nudge is running |
+| Key 4 does nothing | check its ground wire; pin 32 only works as a ground once Nudge is running |
 | Want HDMI after all | `sudo nudge display hdmi`, reboot |
 
 ## For the case (sizes to design around)
@@ -171,7 +182,7 @@ separate 5 V supply for the panel.
   five rows, and a slot over the bottom row for the bar; block the light from rows 6–7.
 - Keys: a plate with 14 × 14 mm square holes, 1.5 mm thick, 19 mm apart (centre to centre); leave
   about 20 mm behind the plate for the switch body and jumper ends.
-- Dial: EC11 body 12 × 12 mm, 7 mm hole for its threaded collar (M7 nut), 6 mm shaft about 20 mm
-  long; leave room for a 30 mm knob.
+- Dial: KY-040 board about 32 × 19 mm, 7 mm hole for its threaded collar (M7 nut), 6 mm shaft
+  about 15 mm long; leave room for a 30 mm knob.
 - Touch pad: 15 × 11 mm module behind a thin (≤ 3 mm) patch of the case.
 - Air: a few vents near the Pi; the Pi 3 gets warm running the screen in software.

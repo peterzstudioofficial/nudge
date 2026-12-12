@@ -14,7 +14,7 @@ daemon runs on a bare Pi with only a touchscreen.
 
 Wiring (BCM numbering) — see pi-os/README.md for the full table:
   keys 1-4   GPIO 5, 6, 13, 19  (to GND, internal pull-ups)
-  extra GND  GPIO 12, 4 held low when NUDGE_GND_PINS=12,4 (for mechanical keys / a bare encoder)
+  extra GND  GPIO 12 (and 4) held low when NUDGE_GND_PINS=12[,4] (key 4 / a bare encoder)
   dial       A GPIO 17, B GPIO 27, push GPIO 22
   touch pad  GPIO 26            (TTP223 module, active high)
   mic switch GPIO 16            (closed = mic on; NUDGE_MIC_SWITCH=0 if there isn't one)
